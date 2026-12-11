@@ -1,0 +1,26 @@
+# Run the honeypot with strong isolation. Bring it up with: docker compose up -d
+# This is the recommended way to deploy on a disposable host (e.g. a cheap VPS).
+services:
+  honeypot:
+    build: .
+    # Publish host port 2222 -> container port 2222. Change the LEFT number to
+    # pick which host port attackers reach. Never map your real SSH port (22).
+    ports:
+      - "2222:2222"
+    # Keep captured logs on the host so they survive container rebuilds.
+    volumes:
+      - ./logs:/data
+    restart: unless-stopped
+
+    # ---- Hardening: assume the honeypot process could be compromised --------
+    read_only: true            # the container filesystem is read-only...
+    tmpfs:
+      - /tmp                   # ...except scratch space in memory
+    cap_drop:
+      - ALL                    # drop every Linux capability
+    security_opt:
+      - no-new-privileges:true # a child process can never gain privileges
+    # Resource caps so the container can never exhaust the host.
+    mem_limit: 256m
+    pids_limit: 200
+    # /data is the only writable mount, for the JSONL log.

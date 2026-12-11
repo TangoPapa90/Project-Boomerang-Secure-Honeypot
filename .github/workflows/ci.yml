@@ -1,0 +1,33 @@
+# Runs on every push and pull request. Keeps contributions honest: the test
+# suite must pass on a range of Python versions before anything is merged.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read   # least privilege: CI only needs to read the code
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Test the versions we claim to support in the README.
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Byte-compile all modules (catch syntax errors)
+        run: python -m compileall honeypot tests
+
+      - name: Run the test suite
+        run: python -m unittest discover -s tests -v

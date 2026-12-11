@@ -1,0 +1,46 @@
+# systemd unit for running the honeypot directly on a Linux host (no Docker).
+# Install:
+#   sudo useradd --system --no-create-home --shell /usr/sbin/nologin honey
+#   sudo mkdir -p /opt/secure-honeypot /var/log/honeypot
+#   sudo cp -r honeypot /opt/secure-honeypot/
+#   sudo chown -R honey:honey /var/log/honeypot
+#   sudo cp deploy/honeypot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now honeypot
+#
+# The [Service] sandboxing below assumes the process may be hostile territory
+# and locks it down accordingly.
+
+[Unit]
+Description=Secure Honeypot (defensive, non-executing TCP honeypot)
+After=network.target
+
+[Service]
+# Run as an unprivileged, no-login system user — never root.
+User=honey
+Group=honey
+WorkingDirectory=/opt/secure-honeypot
+ExecStart=/usr/bin/python3 -m honeypot run --host 0.0.0.0 --ports 2222 --boomerang --log-dir /var/log/honeypot
+Restart=on-failure
+
+# ---- Sandboxing: confine the process as tightly as possible ----------------
+NoNewPrivileges=true          # can never gain new privileges
+ProtectSystem=strict          # the whole filesystem is read-only...
+ReadWritePaths=/var/log/honeypot   # ...except where it writes logs
+ProtectHome=true              # no access to /home, /root, /run/user
+PrivateTmp=true               # a private /tmp, isolated from the rest of the host
+PrivateDevices=true           # no access to physical devices
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6   # TCP/IP only; no unix sockets, etc.
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true   # no writable+executable memory (blocks many exploits)
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# Resource caps so it can never exhaust the host.
+MemoryMax=256M
+TasksMax=200
+
+[Install]
+WantedBy=multi-user.target

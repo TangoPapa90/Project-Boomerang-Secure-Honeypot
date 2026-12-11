@@ -1,5 +1,7 @@
 # Secure Honeypot 🍯
 
+![CI](https://github.com/TarryCapybara90/secure-honeypot/actions/workflows/ci.yml/badge.svg)
+
 A small, dependency-free **low-interaction TCP honeypot** written in pure
 Python (standard library only). It pretends to be a service, captures whatever
 attackers throw at it, and **never executes any of it**. Its headline feature
@@ -133,6 +135,29 @@ Run `python -m honeypot run --help` for the full list.
 
 ---
 
+## Running it safely (deployment)
+
+A honeypot invites hostile traffic, so **isolate it**. In order of preference:
+
+1. **A disposable cloud VPS** you can delete afterwards — never your own PC or a
+   box on your home/work LAN. If you port-forward from your home router to a
+   machine on your LAN and that machine is ever compromised, the attacker is
+   now *inside your home network*. Don't do that.
+2. **Docker** (config included), which confines any flaw to a throwaway
+   container:
+   ```bash
+   docker compose up -d          # builds and runs the hardened container
+   # logs appear in ./logs/events.jsonl
+   ```
+   The container runs as a non-root user, read-only filesystem, all Linux
+   capabilities dropped, `no-new-privileges`, and memory/PID caps.
+3. **systemd** on a Linux host (`deploy/honeypot.service`), with a sandboxed,
+   non-root service (`ProtectSystem=strict`, `PrivateTmp`, `MemoryDenyWriteExecute`,
+   syscall filtering, resource caps). See the comments at the top of that file.
+
+General rules: use high ports with no real service (never shadow real SSH on
+22), run as an unprivileged user, and treat the logs as hostile data.
+
 ## Project layout
 
 ```
@@ -143,6 +168,17 @@ secure-honeypot/
 │   ├── server.py          # the async TCP server, boomerang, tarpit, limits
 │   ├── logging_utils.py   # safe, structured JSONL + console logging
 │   └── abuse_report.py    # turn captured logs into per-IP abuse reports
+├── tests/
+│   └── test_honeypot.py   # unittest suite (run by CI on every PR)
+├── deploy/
+│   └── honeypot.service   # hardened systemd unit for Linux hosts
+├── .github/               # CI workflow, issue/PR templates
+├── Dockerfile             # hardened container image
+├── docker-compose.yml     # isolated deployment with resource/privilege limits
+├── CONTRIBUTING.md        # how to contribute
+├── SECURITY.md            # how to report vulnerabilities privately
+├── CODE_OF_CONDUCT.md
+├── DISCLAIMER.md          # defensive-use-only + CFAA notice
 ├── LICENSE                # MIT
 ├── README.md
 └── .gitignore

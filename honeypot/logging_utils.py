@@ -17,11 +17,20 @@ def utc_now_iso():
 
 
 def safe_preview(data, limit=200):
-    # Turn raw bytes into readable text WITHOUT letting escape sequences through.
-    # 'backslashreplace' renders any unsafe byte as e.g. \x1b, so the result is
-    # always plain, printable text.
-    chunk = data[:limit]
-    text = chunk.decode('utf-8', errors='backslashreplace')
+    # Turn raw bytes into readable text WITHOUT letting any escape sequence or
+    # control character through. We work byte by byte: only printable ASCII
+    # passes as-is; everything else (control chars like ESC, and all non-ASCII)
+    # becomes a \xNN escape. This guarantees the result can never hijack a
+    # terminal or corrupt a downstream tool.
+    out = []
+    for b in data[:limit]:
+        if b == 0x5c:                 # backslash -> escape it so output is unambiguous
+            out.append('\\\\')
+        elif 0x20 <= b < 0x7f:        # printable ASCII (space .. '~')
+            out.append(chr(b))
+        else:                         # control / non-ASCII byte
+            out.append('\\x{:02x}'.format(b))
+    text = ''.join(out)
     if len(data) > limit:
         text += '... [+{} more bytes]'.format(len(data) - limit)
     return text
