@@ -1,0 +1,22 @@
+# Captured data and generated reports — never commit attacker data or logs.
+honeypot-logs/
+abuse-reports/
+_test-logs/
+
+# Python caches and build artifacts.
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments.
+.venv/
+venv/
+env/
+
+# Editor / OS noise.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
