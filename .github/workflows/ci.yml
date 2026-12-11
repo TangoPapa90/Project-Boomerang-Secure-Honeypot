@@ -12,12 +12,19 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # The runner image is chosen per matrix entry (see below), because newer
+    # ubuntu-latest images no longer ship older Python versions.
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # Test the versions we claim to support in the README.
-        python-version: ["3.9", "3.11", "3.13"]
+        # Test the versions we claim to support (README says Python 3.9+).
+        # 3.9 is pinned to ubuntu-22.04, the newest runner that still has it;
+        # the rest run on the current image.
+        include:
+          - {python-version: "3.9", os: "ubuntu-22.04"}
+          - {python-version: "3.11", os: "ubuntu-latest"}
+          - {python-version: "3.13", os: "ubuntu-latest"}
     steps:
       - uses: actions/checkout@v4
 
