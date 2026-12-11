@@ -1,4 +1,4 @@
-# Project Boomerang (Secure Honeypot Attack Reflection) 🍯 v0.5
+# Project Boomerang (Secure Honeypot Reflection) 🍯 v0.5
 
 ![CI](https://github.com/TarryCapybara90/secure-honeypot/actions/workflows/ci.yml/badge.svg)
 
