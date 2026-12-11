@@ -1,4 +1,4 @@
-# Secure Honeypot 🍯
+# Secure Honeypot 🍯 v0.5
 
 ![CI](https://github.com/TarryCapybara90/secure-honeypot/actions/workflows/ci.yml/badge.svg)
 
