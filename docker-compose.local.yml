@@ -1,0 +1,20 @@
+# Local-only test override.
+#
+# Purpose: run the honeypot so it is reachable ONLY from this computer
+# (127.0.0.1 / loopback). Nothing else on your network — and nothing on the
+# internet — can connect to it. Use this whenever you just want to test on
+# your own machine with zero exposure.
+#
+# Layer it on top of the normal compose file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml down
+#
+# How it works: the "!override" tag tells Compose to REPLACE the base port
+# mapping (0.0.0.0:2222) instead of adding to it, so the only binding left is
+# loopback. Everything else from docker-compose.yml (the read-only filesystem,
+# dropped capabilities, no-new-privileges, memory/pids limits) still applies.
+services:
+  honeypot:
+    ports: !override
+      - "127.0.0.1:2222:2222"   # host loopback only -> container port 2222
