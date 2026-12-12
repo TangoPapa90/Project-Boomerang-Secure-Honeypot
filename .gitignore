@@ -2,6 +2,8 @@
 honeypot-logs/
 abuse-reports/
 _test-logs/
+# default docker-compose volume mount (./logs:/data)
+logs/
 
 # Python caches and build artifacts.
 __pycache__/
