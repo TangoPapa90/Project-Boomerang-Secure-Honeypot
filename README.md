@@ -1,6 +1,6 @@
 # Project Boomerang (Secure Honeypot Reflection) 🍯 v1.0
 
-![CI](https://github.com/TarryCapybara90/secure-honeypot/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/TangoPapa90/Project-Boomerang-Secure-Honeypot/actions/workflows/ci.yml/badge.svg)
 
 A small, dependency-free **low-interaction TCP honeypot** written in pure
 Python (standard library only). It pretends to be a service, captures whatever
