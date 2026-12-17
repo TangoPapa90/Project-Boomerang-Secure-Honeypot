@@ -8,4 +8,4 @@ See README.md for the full design rationale and important safety notes.
 """
 
 # A single source of truth for the package version. Bump this on releases.
-__version__ = "1.0.0"
+__version__ = "0.5.0"
